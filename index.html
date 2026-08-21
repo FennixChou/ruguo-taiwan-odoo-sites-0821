@@ -1,0 +1,253 @@
+<title>台灣 Odoo 實站盤點</title>
+<style>
+  :root{
+    --bg:#F2ECDF; --surface:#FCFAF4; --surface-2:#F7F1E6;
+    --ink:#22271F; --muted:#62665A; --line:#E4DCCB;
+    --primary:#34573B; --primary-strong:#274430;
+    --primary-soft:rgba(52,87,59,.10); --primary-line:rgba(52,87,59,.30);
+    --clay:#8F6234; --warn:#96611B; --danger:#AF4636;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#15170F; --surface:#1E2016; --surface-2:#24271B;
+      --ink:#ECE9DE; --muted:#9D9B88; --line:#2F3123;
+      --primary:#9BC084; --primary-strong:#B4D49E;
+      --primary-soft:rgba(155,192,132,.14); --primary-line:rgba(155,192,132,.38);
+      --clay:#CB9C6E; --warn:#E0AC5B; --danger:#E0806F;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15170F; --surface:#1E2016; --surface-2:#24271B;
+    --ink:#ECE9DE; --muted:#9D9B88; --line:#2F3123;
+    --primary:#9BC084; --primary-strong:#B4D49E;
+    --primary-soft:rgba(155,192,132,.14); --primary-line:rgba(155,192,132,.38);
+    --clay:#CB9C6E; --warn:#E0AC5B; --danger:#E0806F;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+    font-size:16px; line-height:1.75;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:44px 22px}
+  h1{font-size:1.55rem; font-weight:600; line-height:1.35; margin:0 0 6px}
+  h2{font-size:1.15rem; font-weight:600; margin:38px 0 14px; padding-bottom:8px; border-bottom:2px solid var(--primary-line)}
+  h3{font-size:1rem; font-weight:600; margin:0 0 4px}
+  p{margin:0 0 12px}
+  a{color:var(--primary); text-decoration:none; border-bottom:1px solid var(--primary-line)}
+  a:hover{color:var(--primary-strong)}
+  .sub{color:var(--muted); font-size:.9rem}
+  .method{
+    background:var(--surface-2); border:1px solid var(--line); border-left:3px solid var(--primary);
+    border-radius:10px; padding:14px 18px; margin:18px 0 8px; font-size:.9rem; color:var(--muted);
+  }
+  .method b{color:var(--ink)}
+  .stats{display:flex; flex-wrap:wrap; gap:12px; margin:20px 0}
+  .stat{flex:1 1 150px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px}
+  .stat .num{font-size:2rem; font-weight:600; line-height:1; font-variant-numeric:tabular-nums}
+  .stat.ok .num{color:var(--primary)}
+  .stat.no .num{color:var(--clay)}
+  .stat.na .num{color:var(--warn)}
+  .stat .lbl{font-size:.8rem; color:var(--muted); margin-top:6px; letter-spacing:.03em}
+  .lead{background:var(--primary-soft); border-radius:10px; padding:16px 18px; margin:6px 0 4px}
+  .tbl-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:10px; margin:14px 0}
+  table{border-collapse:collapse; width:100%; min-width:640px; background:var(--surface); font-size:.92rem}
+  thead th{
+    background:var(--surface-2); color:var(--muted); text-align:left;
+    font-size:.76rem; letter-spacing:.05em; text-transform:uppercase;
+    padding:11px 13px; border-bottom:1px solid var(--line); white-space:nowrap;
+  }
+  tbody td{padding:11px 13px; border-bottom:1px solid var(--line); vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  td.co{font-weight:600; min-width:150px}
+  .pill{
+    display:inline-block; font-size:.74rem; padding:2px 9px; border-radius:999px;
+    background:var(--primary-soft); color:var(--primary); border:1px solid var(--primary-line);
+    white-space:nowrap; font-weight:600;
+  }
+  .pill.clay{background:transparent; color:var(--clay); border-color:var(--clay)}
+  .pill.warn{background:transparent; color:var(--warn); border-color:var(--warn)}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:20px; margin:16px 0}
+  .card .top{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap}
+  .card dl{display:grid; grid-template-columns:120px 1fr; gap:8px 16px; margin:16px 0 0; font-size:.92rem}
+  .card dt{color:var(--muted); font-size:.82rem; letter-spacing:.03em}
+  .card dd{margin:0}
+  .card dl code{background:var(--surface-2); border:1px solid var(--line); border-radius:5px; padding:1px 5px; font-size:.85em}
+  @media (max-width:560px){ .card dl{grid-template-columns:1fr; gap:2px 0} .card dt{margin-top:8px} }
+  .steps{counter-reset:s; list-style:none; padding:0; margin:0}
+  .steps li{position:relative; padding:0 0 16px 42px; margin:0}
+  .steps li::before{
+    counter-increment:s; content:counter(s); position:absolute; left:0; top:0;
+    width:28px; height:28px; border-radius:999px; background:var(--primary); color:var(--surface);
+    display:flex; align-items:center; justify-content:center; font-size:.85rem; font-weight:600;
+  }
+  .steps li:not(:last-child)::after{content:""; position:absolute; left:13px; top:30px; bottom:2px; width:2px; background:var(--primary-line)}
+  .steps b{color:var(--ink)}
+  .disc{font-size:.84rem; color:var(--muted); border-top:1px solid var(--line); margin-top:34px; padding-top:16px}
+  .footnote{font-size:.85rem; color:var(--muted)}
+</style>
+
+<div class="wrap">
+
+  <h1>台灣網站實際使用 Odoo 建置的客戶實例盤點</h1>
+  <p class="sub">查證日：2026-08-21 ｜ 賈維斯（如菓工程統籌）製 ｜ 供澳立福官網技術選型參考</p>
+
+  <div class="method">
+    <b>判定方法</b>：本盤點以「實際抓取官網原始碼、逐項比對技術特徵」為唯一依據，<b>不以是否被列在 Odoo 官方客戶名錄為準</b>。
+    Odoo 站的鐵證包含：<code>&lt;meta generator=Odoo&gt;</code>、<code>/web/</code> 與 <code>/web/login</code> 路徑、<code>data-oe-</code> 屬性、<code>web.assets</code> bundle、
+    <code>/zh_TW</code> 多語路由、頁尾「由 Odoo 驅動」徽章，以及 <code>*.odoo.com</code> 官方託管子網域。凡原始碼查無這些特徵者，一律不列入「確認」。
+  </div>
+
+  <h2>執行摘要</h2>
+  <div class="stats">
+    <div class="stat"><div class="num">20</div><div class="lbl">盤點企業（Odoo 名錄掛名）</div></div>
+    <div class="stat ok"><div class="num">2</div><div class="lbl">官網確認實跑 Odoo</div></div>
+    <div class="stat no"><div class="num">16</div><div class="lbl">官網明確非 Odoo（已標實際平台）</div></div>
+    <div class="stat na"><div class="num">3</div><div class="lbl">查無官網／無法判定</div></div>
+  </div>
+  <div class="lead">
+    <p style="margin:0"><b>一句話結論</b>：Odoo 名錄的「台灣客戶」絕大多數只是把 Odoo 當<b>內部 ERP／進銷存後台</b>，對外官網另走 WordPress、Shopify、Wix、Webflow 等系統——
+    「被列為 Odoo 客戶」≠「官網是 Odoo 建的」。20 家中把「官網＋ERP」一條龍都放在 Odoo 的共 <b>2 家</b>：<b>承暉精品有限公司（品牌 E-SMITH）</b>與<b>安永金融科技（GOSU 故事）</b>。
+    承暉連自訂網域都沒綁、仍掛在 <code>odoo-esmith.odoo.com</code> 免費子網域，屬「公司自助套版」而非委外深度客製的典型樣貌；
+    安永則已綁自訂網域 <code>www2.anyong.com.tw</code>（DNS 實測 CNAME 指向資料庫別名 <code>anyong.odoo.com</code>），電商模組雖已安裝但 <code>/shop</code> 對外導向登入頁、未公開上架商品，同屬自建自維護、但網域完成度優於承暉的樣貌。</p>
+  </div>
+
+  <h2>確認實跑 Odoo 清單</h2>
+  <p class="footnote">僅列原始碼實測 <code>is_confirmed_odoo=true</code> 者。20 家中共 2 家官網通過技術驗證。</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>公司</th><th>網址</th><th>站型</th><th>關鍵 Odoo 特徵</th><th>推斷建置商</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="co">承暉精品有限公司<br><span class="sub">Cheng Huei Exterior Decoration／品牌 E-SMITH（金屬帷幕外牆工程）</span></td>
+          <td><a href="https://odoo-esmith.odoo.com/zh_TW" target="_blank" rel="noopener">odoo-esmith.odoo.com/zh_TW</a></td>
+          <td><span class="pill">官網＋ERP</span></td>
+          <td><code>meta generator=Odoo</code>；<code>*.odoo.com</code> 官方子網域；<code>/web/assets</code>、<code>/web/login</code>；<code>data-website-id</code>；頁尾「由 Odoo 驅動」徽章；<code>/zh_TW</code> 多語路由</td>
+          <td>查無第三方掛名，研判公司<b>自助建置</b>（後台另有台灣在地化＋客製模組長期維護）</td>
+        </tr>
+        <tr>
+          <td class="co">安永金融科技<br><span class="sub">Anyong Fintech／GOSU 集團關聯（GOSU PARTY／BAR／HUB 行銷 SaaS 平台，品牌「GOSU 故事」）</span></td>
+          <td><a href="https://www2.anyong.com.tw/" target="_blank" rel="noopener">www2.anyong.com.tw</a></td>
+          <td><span class="pill">官網＋SaaS 行銷／CRM 表單</span></td>
+          <td><code>meta generator=Odoo</code>；自訂網域 CNAME 指向 <code>anyong.odoo.com</code>；<code>/web/</code>×87、<code>web.assets</code>×3；頁尾「由 Odoo 驅動」徽章×7；購物車／願望清單 icon（<code>/shop/cart</code>、<code>/shop/wishlist</code>）但 <code>/shop</code> 實測導向 <code>/web/login</code></td>
+          <td>查無第三方掛名，研判<b>自建自維護</b>（背景為 Odoo 相關／GOSU 集團公司）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>逐站架構卡（確認為 Odoo）</h2>
+  <div class="card">
+    <div class="top">
+      <div>
+        <h3>承暉精品有限公司（E-SMITH）</h3>
+        <p class="sub" style="margin:0">統編 12638737 ｜ 新北市中和 ｜ 金屬帷幕外牆工程 ｜ 關係企業「璟泓工程」</p>
+      </div>
+      <span class="pill">Odoo Online（SaaS）</span>
+    </div>
+    <dl>
+      <dt>站型 site_type</dt>
+      <dd>純官網（Website 模組）＋整套後台 ERP，非電商。對外公開頁僅 3 頁：首頁 <code>/zh_TW</code>、服務 <code>/zh_TW/service</code>、聯絡我們 <code>/zh_TW/contactus</code>，無 <code>/shop</code>、無購物車、無會員登入。官網只是這套系統的一小塊附掛。</dd>
+      <dt>Odoo 模組</dt>
+      <dd>對外：Website Builder（Bootstrap5 snippet 版面）＋多語系（zh_TW/en）＋Website Form 詢問表單接 CRM。
+        後台（由原生 <code>/website/info</code> 頁列出）：Sales／CRM／Purchase／Inventory／Accounting／Invoicing／Project／Timesheets／Expenses／Documents／Employees／Payroll／Attendances／Time Off／Approvals／Surveys／Discuss／Knowledge。
+        台灣在地化：電子發票、票據管理、支票列印、GCIS 工商登記查詢、台灣薪資。
+        客製／第三方：Factory Work Order（工廠工單）、Job Working Plan Image、Field Recorder（現場記錄）、定位打卡、Google Drive／OneDrive 整合、MCP Server（AI 整合類客製模組）。屬<b>針對金屬工程業務量身客製的內部 ERP＋工地管理系統</b>。</dd>
+      <dt>佈景 theme</dt>
+      <dd>客製主題模組（路徑 <code>theme_esmith</code>），本質是標準 Website Builder 版型套自家 logo／背景照／文案，區塊命名（<code>s_cover</code>、<code>o_cc1</code>、<code>o_we_bg_filter</code>）皆為 Odoo 原生 class，屬輕度客製、非重寫前端框架。</dd>
+      <dt>URL 結構</dt>
+      <dd><code>/zh_TW</code>、<code>/zh_TW/service</code>、<code>/zh_TW/contactus</code>、後台 <code>/web/login</code>、資產 <code>/web/assets/…/web.assets_frontend.min.js</code>——標準 Odoo Website 路由，無 <code>/shop</code>。</dd>
+      <dt>金物流</dt>
+      <dd>公開網站未串任何金流／物流（無購物車、無結帳），純詢問表單導客。</dd>
+      <dt>Hosting</dt>
+      <dd>Odoo Online（SaaS 官方託管），資料庫子網域 <code>odoo-esmith.odoo.com</code>／別名 <code>e-smith.odoo.com</code>。<b>非自架、非 Odoo.sh</b>。自有網域 e-smith.com.tw 曾想接手但目前來源站連線失敗（HTTP 522），對外實際仍走 odoo.com 子網域。</dd>
+      <dt>怎麼建的</dt>
+      <dd>偏<b>公司自助或輕度代操</b>：頁尾仍保留 Odoo 原廠「建立一個免費的網站」推廣徽章（一般代理商交付案多會移除）、全站僅 3 頁未深度客製、始終沒換自訂網域。但後台裝了不少台灣在地化＋2025 才興起的 MCP Server 等客製模組，顯示背後有具技術能力者長期維護擴充（內部人員或委外開發者），非套版即棄。官網與 Odoo 客戶頁均<b>查無認證夥伴掛名</b>。</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <div>
+        <h3>安永金融科技（品牌「GOSU 故事」）</h3>
+        <p class="sub" style="margin:0">GOSU 集團關聯 ｜ SaaS 行銷平台服務商（GOSU PARTY／BAR／HUB）｜ 台北市中山區南京東路二段</p>
+      </div>
+      <span class="pill">Odoo Online（SaaS，已綁自訂網域）</span>
+    </div>
+    <dl>
+      <dt>站型 site_type</dt>
+      <dd>官網（Website 模組）為主，SaaS 產品行銷／內容站，非傳統電商。首頁展示三條產品線 GOSU PARTY（活動互動平台）／GOSU BAR（對話式行銷平台）／GOSU HUB（客製化資源整合服務），另有故事牆、精選專欄、FAQ、各產品定價頁（如 <code>/charge-gosuparty-17508</code>）。頁首雖有購物車＋願望清單 icon（<code>/shop/cart</code>、<code>/shop/wishlist</code>），但實測 <code>/shop</code> 直接導向 <code>/web/login?redirect=/shop</code>，判斷 eCommerce 模組雖已安裝但<b>未對外公開上架商品</b>；主要獲客管道是 Website Form 詢問表單（<code>/form/stories/465</code>）與外部短連結（<code>u.gosu.bar/…</code>）導客洽談，非線上直接下單。</dd>
+      <dt>Odoo 模組</dt>
+      <dd>對外：Website Builder（Bootstrap5 snippet 版面）＋ Website Form（表單接 CRM）＋ eCommerce（已安裝但未開賣，見上）。回應標頭見 <code>frontend_lang=zh_TW</code> cookie，但頁面未見語言切換器或 <code>hreflang</code> 標籤，實為單語繁中站（與承暉的 zh_TW/en 雙語不同）。後台實際安裝模組清單<b>需確認</b>——<code>/website/info</code> 頁面未登入時僅顯示 Odoo 官方泛用 App 介紹內容，非該站已安裝清單，無法比照承暉逐項列出。</dd>
+      <dt>佈景 theme</dt>
+      <dd>未見具名客製主題模組路徑（不同於承暉的 <code>theme_esmith</code>），版面為 Website Builder 標準 snippet 拼版套自家 CI 色（藍 #24418E、橘 #FD7160 等）與圖片，區塊 class 均為 Odoo 原生（<code>o_translate_inline</code>、<code>oe_unremovable</code>）。是否有底層客製主題模組<b>需登入後台才能確認</b>。</dd>
+      <dt>URL 結構</dt>
+      <dd>無 <code>/zh_TW</code> 語系前綴，扁平路由＋Odoo page 自動流水號 slug，如 <code>/about-16435</code>、<code>/faq-16453</code>、<code>/gosuparty-16211</code>、<code>/charge-gosuparty-17508</code>、<code>/disclaimer202204-22836</code>；表單 <code>/form/stories/465</code>；資產 <code>/web/assets/…/web.assets_frontend.min.js</code>。</dd>
+      <dt>金物流</dt>
+      <dd>eCommerce 模組已安裝（頁首購物車／願望清單 icon）但 <code>/shop</code> 對外導向登入頁，未見任何金流／物流串接；轉換動線一律導向外部表單短網址（<code>u.gosu.bar</code>）由業務後續接洽，非線上直接付款下單。</dd>
+      <dt>Hosting</dt>
+      <dd>Odoo Online（SaaS 官方託管）。DNS 實測 <code>www2.anyong.com.tw</code> 為 CNAME 指向資料庫別名 <code>anyong.odoo.com</code>（回應 <code>Server: nginx</code>）——即已成功綁定自訂網域，比承暉（仍露出 <code>odoo-esmith.odoo.com</code> 官方子網域）多完成一步。<b>注意主站 <code>www.anyong.com.tw</code> 另走 Cloudflare、非 Odoo 系統（原始碼查無 <code>meta generator=Odoo</code>、查無 <code>/web/</code> 路徑）</b>，只有 <code>www2</code> 子站是 Odoo，判定範圍僅限 www2。</dd>
+      <dt>怎麼建的</dt>
+      <dd>頁尾掛 Odoo 官方推廣徽章「由 Odoo — 最強的開源電商平台 驅動」（連到 <code>odoo.com/app/ecommerce</code>），查無第三方建置商／代理商 credit。安永金融科技本身屬 GOSU 集團、為 Odoo 相關公司，且已完成自訂網域綁定＋多條產品線頁面＋CRM 表單串接，技術完成度優於承暉的「輕量套版」，研判為<b>自建自維護</b>；後台實際安裝模組與是否有委外協作，<b>需登入後台才能進一步查證</b>。</dd>
+    </dl>
+  </div>
+
+  <h2>怎麼用 Odoo 建一個這樣的站（給澳立福官網參考）</h2>
+  <p>綜合本次觀察，Odoo 一條龍建站的通用路徑如下。承暉這個案例證明：一間中小企業<b>不必寫程式、不必外包</b>，就能把官網與後台 ERP 放在同一個資料庫上線。</p>
+  <ol class="steps">
+    <li><b>開通 Odoo Online 資料庫</b>：在 odoo.com 註冊即得 <code>你的名字.odoo.com</code> 子網域（承暉就停在此步沒往下綁網域）。純官網階段免費，多裝付費模組再依用戶數計費。</li>
+    <li><b>Website Builder 拉版面</b>：用內建拖拉編輯器（snippet 區塊：封面 <code>s_cover</code>、圖文、CTA）組出首頁／服務／關於／聯絡，套自家 logo 與照片。這是「長怎樣」的主體，不需前端工程。</li>
+    <li><b>開多語與表單</b>：加 zh_TW／en 多語路由與 hreflang；用 Website Form 放詢問表單，<b>表單直接落進 CRM</b> 成為業務名單——這是 Odoo 勝過純 CMS 的關鍵，官網即獲客入口。</li>
+    <li><b>要電商再開 eCommerce 模組</b>：承暉不需要故沒開。若澳立福要線上販售，開 eCommerce 就自動長出 <code>/shop</code>、購物車、結帳；台灣可串綠界（ECPay）金流物流（多家在地 Odoo 夥伴的標配）。</li>
+    <li><b>後台模組按需疊加</b>：Sales／Purchase／Inventory／Accounting／Project 等隨業務逐步開；台灣要裝在地化模組（電子發票、薪資、GCIS 查詢），承暉還加了工單、現場記錄等產業客製。<b>官網與 ERP 共用同一套資料</b>，客戶／訂單／庫存不必再對接。</li>
+    <li><b>佈景與客製深度自選</b>：多數在地案例是「標準版型微調」；有技術資源者可寫客製模組（承暉甚至掛了 MCP Server 做 AI 整合）。深度依預算與人力而定。</li>
+    <li><b>上線與網域</b>：正式對外建議綁自訂網域（承暉此步未做，仍露出 odoo.com 子網域，是可改進點）；要更高效能／可裝任意第三方模組時，再升級 Odoo.sh 或自架。</li>
+  </ol>
+
+  <h2>非 Odoo 據實剔除表（掛名但站不是 Odoo）</h2>
+  <p class="footnote">這是本盤點可信度的關鍵：以下 16 家雖出現在 Odoo 客戶名錄，但官網原始碼實測為其他平台。Odoo 若有使用，多半僅限未對外的內部後台。</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>公司</th><th>官網</th><th>實際平台</th><th>判定依據（原始碼特徵）</th></tr></thead>
+      <tbody>
+        <tr><td class="co">A&amp;D 艾安得</td><td>aandd.com.tw</td><td><span class="pill clay">WordPress + WooCommerce</span></td><td>meta generator=WordPress 7.1／WooCommerce 8.6.4；wp-json REST；Blocksy 佈景</td></tr>
+        <tr><td class="co">台灣安麗 Amway</td><td>amway.com.tw／shop.amway.com.tw</td><td><span class="pill clay">Nuxt.js + SAP Hybris</span></td><td>官網 __NUXT__／Vuetify；電商 Tealium「taiwan-hybris」路徑點名 SAP Commerce</td></tr>
+        <tr><td class="co">Broaden 螺絲</td><td>bdngroup.com.tw</td><td><span class="pill clay">WordPress + Elementor</span></td><td>四個 generator：WordPress／WPML／Elementor／WP Rocket；頁尾 Designed by Design-Hu</td></tr>
+        <tr><td class="co">Champion Produce<br><span class="sub">（實為美國公司，非台灣）</span></td><td>championproduce.com</td><td><span class="pill clay">Squarespace</span></td><td>squarespace-cdn.com 圖片 CDN；登記地愛達荷州，前提有誤</td></tr>
+        <tr><td class="co">雛菊見 Daisy House</td><td>daisyhouses.com</td><td><span class="pill clay">WordPress</span></td><td>wp-content/uploads 路徑；<code>?page_id=</code> 路由；頁尾 powered by GIDEA GROUP</td></tr>
+        <tr><td class="co">飛捷科技 Flytech</td><td>flytech.com.tw</td><td><span class="pill clay">客製 PHP CMS</span></td><td>PHPSESSID；<code>.php?</code> 動態頁；Bootstrap4＋jQuery 拼裝；<code>gr-</code> 自有 CMS 前綴</td></tr>
+        <tr><td class="co">Galaxy Academy</td><td>galaxyacademy.com → galaxykids.ai</td><td><span class="pill clay">WordPress + Elementor</span></td><td>generator=WordPress 7.1／Elementor 4.2.3；wp-content 資源</td></tr>
+        <tr><td class="co">小嵩無氧化學 O-BUSTER</td><td>o-buster.com</td><td><span class="pill clay">WordPress</span></td><td>wp-json REST link；佈景 Sterling；Foogallery／Rank Math 外掛；Apache/Ubuntu</td></tr>
+        <tr><td class="co">安達康 IC Intracom</td><td>icintracom.com.tw</td><td><span class="pill clay">Shopify</span></td><td>頁尾 Powered by Shopify；cdn.shopify.com；<code>/products/ /collections/</code>。註：portal 子網域另有 Odoo 12，但非對外官網</td></tr>
+        <tr><td class="co">艾邁格 IMAG</td><td>imag.global</td><td><span class="pill clay">Wix</span></td><td>meta generator=Wix.com Website Builder；wixstatic／parastorage CDN；X-Wix meta</td></tr>
+        <tr><td class="co">KonteX Neuroscience</td><td>kontex.io</td><td><span class="pill clay">Webflow</span></td><td>x-wf-region header；website-files.com CDN；<code>data-wf-*</code>；Webflow Ecommerce 元件</td></tr>
+        <tr><td class="co">MUME 餐飲集團</td><td>mume.tw／mmhg.co</td><td><span class="pill clay">手刻靜態 + WordPress</span></td><td>mume.tw 手刻 jQuery＋bxSlider 單頁；集團站 mmhg.co＝WPBakery／Slider Revolution</td></tr>
+        <tr><td class="co">MaiCoin 現代財富</td><td>maicoin.com</td><td><span class="pill clay">Expo / React Native（AWS）</span></td><td><code>/_expo/static</code> 資產；react-native-web class；AWS 官方案例佐證自架</td></tr>
+        <tr><td class="co">NORM Patisserie 蒔二</td><td>normpatisserie.com</td><td><span class="pill clay">Shopify</span></td><td>Blockshop theme by Troop Themes；cdn.shopify.com；window.Shopify×47</td></tr>
+        <tr><td class="co">PCI Taiwan 披喜艾</td><td>54707545.jetbean.com.tw</td><td><span class="pill clay">web66 黃頁詢價站</span></td><td>web66 制式路由；頁尾「台灣黃頁web66 提供」；自有網域 pci-tw.com 連線失敗</td></tr>
+        <tr><td class="co">PeakOcean 賁珂緯旭</td><td>peakoceangreenwish.com</td><td><span class="pill clay">ASP.NET WebForms</span></td><td><code>.aspx</code>／<code>__doPostBack</code>／<code>.ashx</code>；頁尾「網頁設計：藝誠 EZTrust」</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>查無官網／無法判定</h2>
+  <p class="footnote">以下 3 家找不到可實測的對外官網，故無法做 Odoo／非 Odoo 的技術認定——不以「掛名」代替結論。</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>公司</th><th>狀況</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td class="co">Brilliant Summit</td><td><span class="pill warn">查無官網</span></td><td>批發/零售，導入夥伴為一隅數位（Corner Digit，Silver Partner），但夥伴頁唯獨此案未附網址；常見網域皆 DNS 查無，研判對外無公開行銷網站</td></tr>
+        <tr><td class="co">Fongcheng International</td><td><span class="pill warn">無法確認官網</span></td><td>Odoo 客戶頁無外連；字面最接近的「豐誠國際／TRUSTPASS」登記英文名不完全一致，其站 service.trustpass.com.tw 實測為 WordPress，不可直接等同</td></tr>
+        <tr><td class="co">Pikon Corporation</td><td><span class="pill warn">查無官網</span></td><td>不鏽鋼管件製造商，Odoo 客戶頁掛在夥伴 Acero Technologies 名下；常見網域 DNS 查無，多管道均無官網線索</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="disc">
+    <p style="margin:0 0 6px"><b>免責與範圍</b></p>
+    <p style="margin:0">本報告為 <b>2026-08-21</b> 之技術快照，依各站當日原始碼特徵判定；網站隨時可能改版、換平台或綁定新網域，屆時結論可能失效。
+    「被列入 Odoo 官方客戶名錄」僅代表該企業可能在內部使用 Odoo（ERP／CRM／進銷存），<b>不等於其對外官網以 Odoo 建置</b>——本盤點已逐站將兩者分離查證。
+    平台判定以公開可見的前端特徵為據，未涵蓋各公司內部後台系統。公司名稱、統編等資料引自公開工商登記與名錄，僅供辨識用途。</p>
+  </div>
+
+</div>
